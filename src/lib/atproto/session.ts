@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Session management for AT Protocol authentication
  * Handles storing and retrieving user sessions
@@ -19,31 +18,33 @@ export interface Session {
  * Get session from cookies (server-side)
  * TODO: Implement secure session retrieval from HTTP-only cookies
  */
-export async function getSessionFromCookies(): Promise<Session | null> {
+export function getSessionFromCookies(): Promise<Session | null> {
   // TODO: Implement session retrieval from cookies
   // This should be done server-side only for security
-  return null;
+  return Promise.resolve(null);
 }
 
 /**
  * Store session in cookies (server-side)
  * TODO: Implement secure session storage in HTTP-only cookies
  */
-export async function storeSessionInCookies(session: Session): Promise<void> {
+export function storeSessionInCookies(_session: Session): Promise<void> {
   // TODO: Implement session storage in HTTP-only cookies
   // Cookies should be:
   // - HTTP-only (not accessible via JavaScript)
   // - Secure (only sent over HTTPS)
   // - SameSite=Lax or Strict
   // - Have appropriate expiration
+  return Promise.resolve();
 }
 
 /**
  * Clear session from cookies (server-side)
  * TODO: Implement session clearing
  */
-export async function clearSessionFromCookies(): Promise<void> {
+export function clearSessionFromCookies(): Promise<void> {
   // TODO: Implement session clearing
+  return Promise.resolve();
 }
 
 /**

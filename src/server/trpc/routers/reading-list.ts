@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Reading list router
  * Handles user's to-read list (bookmarks)
@@ -15,7 +14,7 @@ export const readingListRouter = router({
    * Add a link to reading list
    * TODO: Implement bookmark creation
    */
-  add: protectedProcedure.input(createBookmarkInputSchema).mutation(async ({ input, ctx }) => {
+  add: protectedProcedure.input(createBookmarkInputSchema).mutation(async () => {
     // TODO: Create bookmark record in user's PDS
     // TODO: Cache in PostgreSQL
     // TODO: Return success
@@ -26,7 +25,7 @@ export const readingListRouter = router({
    * Remove a link from reading list
    * TODO: Implement bookmark deletion
    */
-  remove: protectedProcedure.input(z.object({ id: z.string() })).mutation(async ({ input, ctx }) => {
+  remove: protectedProcedure.input(z.object({ id: z.string() })).mutation(async () => {
     // TODO: Delete bookmark record from user's PDS
     // TODO: Remove from cache
     // TODO: Return success
@@ -44,7 +43,7 @@ export const readingListRouter = router({
         priority: z.enum(['high', 'normal', 'low']).optional(),
       })
     )
-    .query(async ({ input, ctx }) => {
+    .query(async () => {
       // TODO: Fetch from cache or PDS
       // TODO: Filter by priority if specified
       // TODO: Return paginated results
@@ -63,7 +62,7 @@ export const readingListRouter = router({
         priority: z.enum(['high', 'normal', 'low']).optional(),
       })
     )
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async () => {
       // TODO: Update bookmark in PDS
       // TODO: Update cache
       // TODO: Return updated bookmark

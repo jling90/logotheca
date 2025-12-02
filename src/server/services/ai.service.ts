@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * AI service
  * Business logic for AI-powered features
@@ -14,7 +13,7 @@ export class AIService {
   /**
    * Generate collections from user's links
    */
-  async generateCollections(links: LinkMetadata[], count: number): Promise<Collection[]> {
+  async generateCollections(_links: LinkMetadata[], _count: number): Promise<Collection[]> {
     // TODO: Implement AI collection generation
     // 1. Extract topics from links
     // 2. Cluster links by topic
@@ -27,7 +26,7 @@ export class AIService {
   /**
    * Generate a collection name from links
    */
-  async nameCollection(links: LinkMetadata[]): Promise<{ name: string; description: string }> {
+  async nameCollection(_links: LinkMetadata[]): Promise<{ name: string; description: string }> {
     // TODO: Implement AI collection naming
     // 1. Analyze link metadata
     // 2. Extract common themes
@@ -40,7 +39,7 @@ export class AIService {
   /**
    * Get reading suggestions for a user
    */
-  async getSuggestions(userLinks: LinkMetadata[], limit: number): Promise<string[]> {
+  async getSuggestions(_userLinks: LinkMetadata[], _limit: number): Promise<string[]> {
     // TODO: Implement AI suggestions
     // 1. Analyze user's reading patterns
     // 2. Find similar content
@@ -50,22 +49,14 @@ export class AIService {
     throw new Error('AI suggestions not yet implemented');
   }
 
-  /**
-   * Cluster links by topic
-   */
-  private async clusterLinks(links: LinkMetadata[]) {
-    // TODO: Implement link clustering
-    // Use embedding-based clustering or topic modeling
-    throw new Error('Link clustering not yet implemented');
-  }
-
-  /**
-   * Extract topics from link
-   */
-  private async extractTopics(link: LinkMetadata) {
-    // TODO: Implement topic extraction
-    throw new Error('Topic extraction not yet implemented');
-  }
+  // TODO: Implement these private helper methods when needed:
+  // private async clusterLinks(_links: LinkMetadata[]) {
+  //   // Use embedding-based clustering or topic modeling
+  // }
+  //
+  // private async extractTopics(_link: LinkMetadata) {
+  //   // Extract topics from link metadata
+  // }
 
   // TODO: Add more methods:
   // - Content summarization

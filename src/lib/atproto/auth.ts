@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * AT Protocol OAuth 2.0 authentication helpers
  * Implements DPoP (Demonstrating Proof-of-Possession) tokens
@@ -38,7 +37,7 @@ export function generateAuthUrl(state: string): string {
  * Exchange authorization code for tokens
  * TODO: Implement token exchange with DPoP
  */
-export async function exchangeCodeForTokens(code: string): Promise<{
+export function exchangeCodeForTokens(_code: string): Promise<{
   accessJwt: string;
   refreshJwt: string;
   did: string;
@@ -48,33 +47,33 @@ export async function exchangeCodeForTokens(code: string): Promise<{
   // TODO: Include DPoP proof in request
   // TODO: Store tokens securely
 
-  throw new Error('OAuth token exchange not yet implemented');
+  return Promise.reject(new Error('OAuth token exchange not yet implemented'));
 }
 
 /**
  * Refresh access token
  * TODO: Implement token refresh with DPoP
  */
-export async function refreshAccessToken(refreshToken: string): Promise<{
+export function refreshAccessToken(_refreshToken: string): Promise<{
   accessJwt: string;
   refreshJwt: string;
 }> {
   // TODO: Implement token refresh
   // TODO: Include DPoP proof in request
 
-  throw new Error('Token refresh not yet implemented');
+  return Promise.reject(new Error('Token refresh not yet implemented'));
 }
 
 /**
  * Validate session and refresh if needed
  */
-export async function validateSession(agent: BskyAgent): Promise<boolean> {
+export function validateSession(agent: BskyAgent): Promise<boolean> {
   try {
     // TODO: Check if session is valid
     // TODO: Refresh if expired
-    return !!agent.session;
+    return Promise.resolve(!!agent.session);
   } catch {
-    return false;
+    return Promise.resolve(false);
   }
 }
 

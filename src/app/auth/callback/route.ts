@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { NextResponse } from 'next/server';
 
-export async function GET(request: Request) {
+export function GET(_request: Request) {
   // TODO: Implement OAuth callback
   // 1. Extract code and state from query params
   // 2. Validate state

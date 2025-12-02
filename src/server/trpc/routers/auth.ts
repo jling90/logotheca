@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Authentication router
  * Handles user login, logout, and session management
@@ -32,7 +31,7 @@ export const authRouter = router({
    * Logout
    * TODO: Implement session clearing
    */
-  logout: protectedProcedure.mutation(async ({ ctx }) => {
+  logout: protectedProcedure.mutation(async () => {
     // TODO: Clear session cookies
     // TODO: Invalidate tokens
     return { success: true };
@@ -49,7 +48,7 @@ export const authRouter = router({
         state: z.string(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async () => {
       // TODO: Validate state
       // TODO: Exchange code for tokens
       // TODO: Create session

@@ -1,11 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Database seeding script
  * Populates the database with test data for development
  */
-
-import { db } from '../src/lib/db/client';
-import { users, links, collections } from '../src/lib/db/schema';
 
 async function seed() {
   console.log('Seeding database...');

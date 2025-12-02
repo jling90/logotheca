@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Profile router
  * Handles user profile operations
@@ -13,7 +12,7 @@ export const profileRouter = router({
    * Get current user's profile
    * TODO: Implement profile retrieval
    */
-  get: protectedProcedure.query(async ({ ctx }) => {
+  get: protectedProcedure.query(async () => {
     // TODO: Fetch user profile from cache or PDS
     // TODO: Return profile data
     throw new Error('Profile retrieval not yet implemented');
@@ -23,7 +22,7 @@ export const profileRouter = router({
    * Get public profile by handle
    * TODO: Implement public profile retrieval
    */
-  getByHandle: publicProcedure.input(z.object({ handle: z.string() })).query(async ({ input }) => {
+  getByHandle: publicProcedure.input(z.object({ handle: z.string() })).query(async () => {
     // TODO: Fetch user profile from cache or PDS
     // TODO: Return public profile data
     throw new Error('Public profile retrieval not yet implemented');
@@ -41,7 +40,7 @@ export const profileRouter = router({
         avatar: z.string().url().optional(),
       })
     )
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async () => {
       // TODO: Update profile in PDS
       // TODO: Update cache
       // TODO: Return updated profile
@@ -54,7 +53,7 @@ export const profileRouter = router({
    */
   getStats: publicProcedure
     .input(z.object({ did: z.string() }))
-    .query(async ({ input }) => {
+    .query(async () => {
       // TODO: Calculate stats (total recommendations, collections, etc.)
       // TODO: Return stats
       throw new Error('Profile stats not yet implemented');

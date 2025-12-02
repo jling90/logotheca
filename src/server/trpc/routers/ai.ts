@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * AI router
  * Handles AI-powered features (collection generation, suggestions)
@@ -19,7 +18,7 @@ export const aiRouter = router({
         count: z.number().min(1).max(10).default(3),
       })
     )
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async () => {
       // TODO: Fetch user's recommendations
       // TODO: Use AI to cluster and generate collection names
       // TODO: Create collection records in user's PDS
@@ -37,7 +36,7 @@ export const aiRouter = router({
         limit: z.number().min(1).max(20).default(5),
       })
     )
-    .query(async ({ input, ctx }) => {
+    .query(async () => {
       // TODO: Analyze user's reading history
       // TODO: Use AI to generate suggestions
       // TODO: Return suggested links
@@ -54,7 +53,7 @@ export const aiRouter = router({
         linkIds: z.array(z.string()).min(1),
       })
     )
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async () => {
       // TODO: Fetch link metadata
       // TODO: Use AI to generate collection name and description
       // TODO: Return generated name and description

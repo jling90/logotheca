@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Cache service
  * Business logic for managing PostgreSQL cache
@@ -112,7 +111,7 @@ export class CacheService {
   /**
    * Invalidate cache for a specific record
    */
-  async invalidate(table: string, id: string) {
+  async invalidate(_table: string, _id: string) {
     // TODO: Implement cache invalidation
     throw new Error('Cache invalidation not yet implemented');
   }
@@ -120,7 +119,7 @@ export class CacheService {
   /**
    * Sync cache with PDS
    */
-  async syncWithPDS(userDid: string) {
+  async syncWithPDS(_userDid: string) {
     // TODO: Implement PDS sync
     // Fetch latest records from PDS and update cache
     throw new Error('PDS sync not yet implemented');

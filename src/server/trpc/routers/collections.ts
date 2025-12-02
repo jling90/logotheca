@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Collections router
  * Handles collection CRUD operations
@@ -18,7 +17,7 @@ export const collectionsRouter = router({
    * Create a new collection
    * TODO: Implement collection creation
    */
-  create: protectedProcedure.input(createCollectionInputSchema).mutation(async ({ input, ctx }) => {
+  create: protectedProcedure.input(createCollectionInputSchema).mutation(async () => {
     // TODO: Create collection record in user's PDS
     // TODO: Cache in PostgreSQL
     // TODO: Return collection
@@ -36,7 +35,7 @@ export const collectionsRouter = router({
         data: updateCollectionInputSchema,
       })
     )
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async () => {
       // TODO: Update collection record in user's PDS
       // TODO: Update cache in PostgreSQL
       // TODO: Return updated collection
@@ -47,7 +46,7 @@ export const collectionsRouter = router({
    * Delete a collection
    * TODO: Implement collection deletion
    */
-  delete: protectedProcedure.input(z.object({ id: z.string() })).mutation(async ({ input, ctx }) => {
+  delete: protectedProcedure.input(z.object({ id: z.string() })).mutation(async () => {
     // TODO: Delete collection record from user's PDS
     // TODO: Remove from cache
     // TODO: Return success
@@ -58,7 +57,7 @@ export const collectionsRouter = router({
    * Get user's collections
    * TODO: Implement collection listing
    */
-  list: protectedProcedure.query(async ({ ctx }) => {
+  list: protectedProcedure.query(async () => {
     // TODO: Fetch from cache or PDS
     // TODO: Return collections
     throw new Error('Collection listing not yet implemented');
@@ -75,7 +74,7 @@ export const collectionsRouter = router({
         collectionId: z.string(),
       })
     )
-    .query(async ({ input }) => {
+    .query(async () => {
       // TODO: Fetch from cache or PDS
       // TODO: Check visibility
       // TODO: Return collection with links
@@ -93,7 +92,7 @@ export const collectionsRouter = router({
         linkId: z.string(),
       })
     )
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async () => {
       // TODO: Update collection in PDS
       // TODO: Update cache
       // TODO: Return success
@@ -111,7 +110,7 @@ export const collectionsRouter = router({
         linkId: z.string(),
       })
     )
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async () => {
       // TODO: Update collection in PDS
       // TODO: Update cache
       // TODO: Return success

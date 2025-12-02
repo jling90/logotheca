@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Link enrichment service
  * Business logic for scraping and enriching link metadata
@@ -30,40 +29,24 @@ export class EnrichmentService {
     };
   }
 
-  /**
-   * Scrape OpenGraph metadata
-   */
-  private async scrapeOpenGraph(url: string) {
-    // TODO: Implement OpenGraph scraping
-    throw new Error('OpenGraph scraping not yet implemented');
-  }
-
-  /**
-   * Extract platform-specific metadata
-   */
-  private async extractPlatformMetadata(url: string) {
-    // TODO: Detect platform (Substack, Medium, etc.)
-    // TODO: Use platform-specific extractor
-    throw new Error('Platform metadata extraction not yet implemented');
-  }
-
-  /**
-   * Calculate reading time
-   */
-  private calculateReadingTime(wordCount: number): number {
-    const wordsPerMinute = 200; // Average reading speed
-    return Math.ceil(wordCount / wordsPerMinute);
-  }
-
-  /**
-   * Normalize URL
-   */
-  private normalizeUrl(url: string): string {
-    // TODO: Remove tracking parameters
-    // TODO: Ensure HTTPS
-    // TODO: Remove fragments
-    return url;
-  }
+  // TODO: Implement these private helper methods when needed:
+  // private async scrapeOpenGraph(_url: string) {
+  //   // Scrape OpenGraph metadata from URL
+  // }
+  //
+  // private async extractPlatformMetadata(_url: string) {
+  //   // Detect platform (Substack, Medium, etc.) and use platform-specific extractor
+  // }
+  //
+  // private calculateReadingTime(wordCount: number): number {
+  //   const wordsPerMinute = 200;
+  //   return Math.ceil(wordCount / wordsPerMinute);
+  // }
+  //
+  // private normalizeUrl(url: string): string {
+  //   // Remove tracking parameters, ensure HTTPS, remove fragments
+  //   return url;
+  // }
 
   // TODO: Add more methods:
   // - Image processing and optimization
