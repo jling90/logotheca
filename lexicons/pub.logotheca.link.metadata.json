@@ -1,0 +1,87 @@
+{
+  "lexicon": 1,
+  "id": "pub.logotheca.link.metadata",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Metadata for a URL, enriched from source",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["url", "createdAt"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "Canonical URL of the content"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Title of the content"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Description or excerpt"
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Author name if available"
+          },
+          "siteName": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Name of the site/publication"
+          },
+          "platform": {
+            "type": "ref",
+            "ref": "pub.logotheca.defs#platform"
+          },
+          "image": {
+            "type": "blob",
+            "accept": ["image/jpeg", "image/png", "image/webp"],
+            "maxSize": 1000000,
+            "description": "Preview image (og:image)"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Publication date if available"
+          },
+          "wordCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Estimated word count"
+          },
+          "readingTimeMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Estimated reading time"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "maxLength": 20,
+            "description": "Tags extracted from source"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "When this metadata record was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "When this metadata was last refreshed"
+          }
+        }
+      }
+    }
+  }
+}

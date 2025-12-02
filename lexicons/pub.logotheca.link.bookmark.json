@@ -1,0 +1,46 @@
+{
+  "lexicon": 1,
+  "id": "pub.logotheca.link.bookmark",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A link saved to read later",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["link", "createdAt"],
+        "properties": {
+          "link": {
+            "type": "ref",
+            "ref": "pub.logotheca.defs#linkRef"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "Original URL (denormalized)"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Why saved / reminder note"
+          },
+          "priority": {
+            "type": "string",
+            "knownValues": ["high", "normal", "low"],
+            "default": "normal"
+          },
+          "source": {
+            "type": "string",
+            "knownValues": ["manual", "suggested", "imported"],
+            "description": "How this bookmark was added"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

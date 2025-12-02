@@ -1,0 +1,49 @@
+{
+  "lexicon": 1,
+  "id": "pub.logotheca.collection",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A curated collection of reading recommendations",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["name", "createdAt"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Collection name"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "What this collection is about"
+          },
+          "visibility": {
+            "type": "string",
+            "knownValues": ["public", "unlisted", "private"],
+            "default": "public"
+          },
+          "coverImage": {
+            "type": "blob",
+            "accept": ["image/jpeg", "image/png", "image/webp"],
+            "maxSize": 1000000
+          },
+          "aiGenerated": {
+            "type": "boolean",
+            "description": "Whether this collection was AI-generated"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "lexicon": 1,
+  "id": "pub.logotheca.defs",
+  "defs": {
+    "linkRef": {
+      "type": "object",
+      "description": "Reference to a link metadata record",
+      "required": ["uri", "cid"],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "AT URI of the link metadata record"
+        },
+        "cid": {
+          "type": "string",
+          "format": "cid",
+          "description": "CID of the link metadata record at time of reference"
+        }
+      }
+    },
+    "collectionRef": {
+      "type": "object",
+      "description": "Reference to a collection record",
+      "required": ["uri", "cid"],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "at-uri"
+        },
+        "cid": {
+          "type": "string",
+          "format": "cid"
+        }
+      }
+    },
+    "platform": {
+      "type": "string",
+      "description": "Known content platform",
+      "knownValues": [
+        "substack",
+        "medium",
+        "wordpress",
+        "ghost",
+        "beehiiv",
+        "buttondown",
+        "revue",
+        "twitter",
+        "threads",
+        "reddit",
+        "hackernews",
+        "personal",
+        "other"
+      ]
+    },
+    "readingStatus": {
+      "type": "string",
+      "description": "User's reading status for a link",
+      "knownValues": ["read", "reading", "to-read", "abandoned"]
+    }
+  }
+}

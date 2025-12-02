@@ -1,0 +1,61 @@
+{
+  "lexicon": 1,
+  "id": "pub.logotheca.link.recommendation",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A link the user has read and recommends",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["link", "createdAt"],
+        "properties": {
+          "link": {
+            "type": "ref",
+            "ref": "pub.logotheca.defs#linkRef",
+            "description": "Reference to the link metadata"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "Original URL (denormalized for resilience)"
+          },
+          "commentary": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "User's thoughts on the content"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Optional rating (1-5)"
+          },
+          "collections": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "pub.logotheca.defs#collectionRef"
+            },
+            "maxLength": 10,
+            "description": "Collections this link belongs to"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "maxLength": 10,
+            "description": "User-defined topic tags"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}
