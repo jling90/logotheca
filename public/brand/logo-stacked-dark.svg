@@ -1,0 +1,11 @@
+<svg width="120" height="160" viewBox="0 0 120 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Logotheca Stacked Lockup - Dark Mode -->
+  <!-- Logomark -->
+  <rect x="16" y="20" width="72" height="54" rx="4" fill="#3d3530" transform="rotate(-6 60 50)" />
+  <rect x="20" y="26" width="72" height="54" rx="4" fill="#57504a" transform="rotate(-2 60 53)" />
+  <rect x="24" y="32" width="72" height="54" rx="4" fill="#fef3c7" transform="rotate(3 60 56)" />
+  <path d="M62 38 L44 80 L53 80 L62 55 L71 80 L80 80 Z" fill="#1c1917" />
+  <rect x="40" y="86" width="44" height="5" rx="2.5" fill="#d97706" />
+  <!-- Wordmark -->
+  <text x="60" y="135" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="500" letter-spacing="0.2em" fill="#e7e5e4" text-anchor="middle">LOGOTHECA</text>
+</svg>
