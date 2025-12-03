@@ -5,6 +5,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Communication
 Be concise. Sacrifice politeness for concision.
 
+## Implementation Plan
+
+**IMPORTANT**: Check `docs/PLAN.md` for current implementation status and priorities.
+
+`docs/PLAN.md` is a living document that tracks:
+- ✅ Completed phases with links to commits
+- 🔄 Current phase in progress
+- ⏳ Upcoming phases with dependencies
+- Implementation order and effort estimates
+- Success criteria for each sprint
+
+Before starting new work:
+1. Read `docs/PLAN.md` to understand current status
+2. Check dependencies - don't implement features out of order
+3. Update `docs/PLAN.md` when completing phases
+4. Mark blockers immediately if discovered
+
+Current focus: **Phase 2 (Link Enrichment)** - CRITICAL BLOCKER for most features
+
 ## Project Overview
 
 Logotheca is an AT Protocol-native reading recommendation app where users share and curate links to articles. User data lives in user-owned Personal Data Servers (PDSes), while link metadata is stored in a Logotheca-operated PDS. PostgreSQL serves as a cache/index for performance.
