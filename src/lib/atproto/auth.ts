@@ -27,7 +27,7 @@ function getOAuthConfig() {
 
   return {
     clientId,
-    redirectUri: `${process.env['NEXT_PUBLIC_APP_URL'] || 'http://localhost:3000'}/auth/callback`,
+    redirectUri: `${process.env['NEXT_PUBLIC_APP_URL'] || 'http://127.0.0.1:3000'}/auth/callback`,
     scope: 'atproto',
   };
 }
