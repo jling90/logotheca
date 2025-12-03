@@ -18,12 +18,18 @@ export const users = pgTable(
     refreshToken: text('refresh_token'),
     sessionExpiresAt: timestamp('session_expires_at'),
 
+    // DPoP key storage (encrypted)
+    dpopKeyPrivate: text('dpop_key_private'),
+    dpopKeyPublicJwk: jsonb('dpop_key_public_jwk').$type<JsonWebKey>(),
+    sessionId: text('session_id'),
+
     // Timestamps
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
   (table) => ({
     handleIdx: index('users_handle_idx').on(table.handle),
+    sessionIdIdx: index('users_session_id_idx').on(table.sessionId),
   })
 );
 
@@ -194,9 +200,44 @@ export const collectionItems = pgTable(
   })
 );
 
+/**
+ * OAuth states table - Temporary storage for OAuth flow state
+ * States expire after 15 minutes and are deleted after successful token exchange
+ */
+export const oauthStates = pgTable(
+  'oauth_states',
+  {
+    state: text('state').primaryKey(),
+    codeVerifier: text('code_verifier').notNull(),
+    dpopKeyPrivate: text('dpop_key_private').notNull(),
+    dpopKeyPublicJwk: jsonb('dpop_key_public_jwk').$type<JsonWebKey>().notNull(),
+    handle: text('handle'), // Optional: user's handle if provided
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
+  },
+  (table) => ({
+    expiresAtIdx: index('oauth_states_expires_at_idx').on(table.expiresAt),
+  })
+);
+
+/**
+ * Session encryption keys table - Master keys for encrypting session data
+ */
+export const sessionKeys = pgTable('session_keys', {
+  id: text('id').primaryKey(),
+  key: text('key').notNull(), // base64-encoded encryption key
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 // Type exports for use in the application
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+
+export type OAuthState = typeof oauthStates.$inferSelect;
+export type NewOAuthState = typeof oauthStates.$inferInsert;
+
+export type SessionKey = typeof sessionKeys.$inferSelect;
+export type NewSessionKey = typeof sessionKeys.$inferInsert;
 
 export type Link = typeof links.$inferSelect;
 export type NewLink = typeof links.$inferInsert;
