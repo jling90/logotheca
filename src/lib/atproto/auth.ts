@@ -1,9 +1,19 @@
 /**
- * AT Protocol OAuth 2.0 authentication helpers
- * Implements DPoP (Demonstrating Proof-of-Possession) tokens
+ * AT Protocol OAuth 2.0 authentication
+ *
+ * Implements secure OAuth flow with:
+ * - PKCE (Proof Key for Code Exchange) for authorization code protection
+ * - DPoP (Demonstrating Proof-of-Possession) for token binding
+ *
+ * Flow:
+ * 1. Generate authorization URL with PKCE challenge
+ * 2. User authorizes on AT Protocol provider
+ * 3. Exchange authorization code for tokens with DPoP proof
+ * 4. Refresh tokens as needed with DPoP proof
  */
 
-import type { BskyAgent } from '@atproto/api';
+import { createOAuthState, getOAuthState, deleteOAuthState } from './oauth-state';
+import { generateCodeChallenge, createDPoPProof } from './crypto';
 
 /**
  * OAuth configuration
@@ -15,71 +25,226 @@ export const OAUTH_CONFIG = {
 };
 
 /**
- * Generate OAuth authorization URL
- * TODO: Implement full OAuth 2.0 PKCE flow with DPoP
+ * AT Protocol OAuth endpoints
  */
-export function generateAuthUrl(state: string): string {
+const TOKEN_ENDPOINT = 'https://bsky.social/oauth/token';
+const AUTHORIZATION_ENDPOINT = 'https://bsky.social/oauth/authorize';
+
+/**
+ * Generate OAuth authorization URL with PKCE
+ *
+ * Creates a new OAuth state with:
+ * - Random state parameter (UUID)
+ * - PKCE code verifier (stored server-side)
+ * - DPoP key pair (stored server-side)
+ *
+ * @param handle - Optional AT Protocol handle (e.g., "alice.bsky.social")
+ * @returns Authorization URL and state parameter
+ */
+export async function generateAuthUrl(handle?: string): Promise<{
+  url: string;
+  state: string;
+}> {
+  // Create OAuth state (generates and stores PKCE verifier + DPoP keys)
+  const { state, codeVerifier } = await createOAuthState(handle);
+
+  // Generate PKCE code challenge from verifier
+  const codeChallenge = await generateCodeChallenge(codeVerifier);
+
+  // Build authorization URL with all OAuth parameters
   const params = new URLSearchParams({
     response_type: 'code',
     client_id: OAUTH_CONFIG.clientId,
     redirect_uri: OAUTH_CONFIG.redirectUri,
     scope: OAUTH_CONFIG.scope,
     state,
+    code_challenge: codeChallenge,
+    code_challenge_method: 'S256', // SHA-256
   });
 
-  // TODO: Add PKCE parameters (code_challenge, code_challenge_method)
-  // TODO: Generate and store DPoP key pair
-
-  return `https://bsky.social/oauth/authorize?${params.toString()}`;
+  return {
+    url: `${AUTHORIZATION_ENDPOINT}?${params.toString()}`,
+    state,
+  };
 }
 
 /**
  * Exchange authorization code for tokens
- * TODO: Implement token exchange with DPoP
+ *
+ * Validates state, retrieves PKCE verifier and DPoP keys, then exchanges
+ * the authorization code for access and refresh tokens.
+ *
+ * @param code - Authorization code from OAuth callback
+ * @param state - State parameter from OAuth callback
+ * @returns Tokens, user info, and DPoP keys for session storage
+ * @throws Error if state is invalid/expired or token exchange fails
  */
-export function exchangeCodeForTokens(_code: string): Promise<{
+export async function exchangeCodeForTokens(
+  code: string,
+  state: string
+): Promise<{
   accessJwt: string;
   refreshJwt: string;
   did: string;
-  handle: string;
+  expiresIn: number;
+  dpopKeyPrivate: CryptoKey;
+  dpopKeyPublicJWK: JsonWebKey;
 }> {
-  // TODO: Implement OAuth token exchange
-  // TODO: Include DPoP proof in request
-  // TODO: Store tokens securely
+  // Retrieve OAuth state (includes PKCE verifier and DPoP keys)
+  const oauthState = await getOAuthState(state);
+  if (!oauthState) {
+    throw new Error('Invalid or expired state');
+  }
 
-  return Promise.reject(new Error('OAuth token exchange not yet implemented'));
+  // Create DPoP proof for token endpoint
+  const dpopProof = await createDPoPProof({
+    privateKey: oauthState.dpopKeyPrivate,
+    publicKeyJWK: oauthState.dpopKeyPublicJWK,
+    htm: 'POST',
+    htu: TOKEN_ENDPOINT,
+  });
+
+  // Exchange authorization code for tokens
+  const response = await fetch(TOKEN_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      DPoP: dpopProof,
+    },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: OAUTH_CONFIG.redirectUri,
+      client_id: OAUTH_CONFIG.clientId,
+      code_verifier: oauthState.codeVerifier,
+    }),
+  });
+
+  // Handle error responses
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(
+      errorData.error || `Token exchange failed: ${response.status}`
+    );
+  }
+
+  // Parse token response
+  const data = await response.json();
+
+  // Clean up state after successful exchange
+  await deleteOAuthState(state);
+
+  // Return tokens with DPoP keys for session storage
+  return {
+    accessJwt: data.access_token,
+    refreshJwt: data.refresh_token,
+    did: data.sub,
+    expiresIn: data.expires_in,
+    dpopKeyPrivate: oauthState.dpopKeyPrivate,
+    dpopKeyPublicJWK: oauthState.dpopKeyPublicJWK,
+  };
 }
 
 /**
- * Refresh access token
- * TODO: Implement token refresh with DPoP
+ * Refresh access token using refresh token
+ *
+ * Generates a new DPoP proof and exchanges the refresh token for
+ * a new access token and refresh token pair.
+ *
+ * @param refreshJwt - Current refresh token
+ * @param dpopKeyPrivate - DPoP private key from session
+ * @param dpopKeyPublicJWK - DPoP public key JWK from session
+ * @returns New token pair
+ * @throws Error if refresh fails
  */
-export function refreshAccessToken(_refreshToken: string): Promise<{
+export async function refreshAccessToken(
+  refreshJwt: string,
+  dpopKeyPrivate: CryptoKey,
+  dpopKeyPublicJWK: JsonWebKey
+): Promise<{
   accessJwt: string;
   refreshJwt: string;
+  expiresIn: number;
 }> {
-  // TODO: Implement token refresh
-  // TODO: Include DPoP proof in request
-
-  return Promise.reject(new Error('Token refresh not yet implemented'));
+  // Attempt token refresh (may need to retry with nonce)
+  return await attemptTokenRefresh(
+    refreshJwt,
+    dpopKeyPrivate,
+    dpopKeyPublicJWK
+  );
 }
 
 /**
- * Validate session and refresh if needed
+ * Internal helper to attempt token refresh with optional nonce retry
+ *
+ * Some OAuth servers require a nonce in the DPoP proof. If the first
+ * request fails with a nonce challenge, retry with the provided nonce.
+ *
+ * @param refreshJwt - Refresh token
+ * @param dpopKeyPrivate - DPoP private key
+ * @param dpopKeyPublicJWK - DPoP public key JWK
+ * @param nonce - Optional nonce from previous request
+ * @returns New token pair
  */
-export function validateSession(agent: BskyAgent): Promise<boolean> {
-  try {
-    // TODO: Check if session is valid
-    // TODO: Refresh if expired
-    return Promise.resolve(!!agent.session);
-  } catch {
-    return Promise.resolve(false);
-  }
-}
+async function attemptTokenRefresh(
+  refreshJwt: string,
+  dpopKeyPrivate: CryptoKey,
+  dpopKeyPublicJWK: JsonWebKey,
+  nonce?: string
+): Promise<{
+  accessJwt: string;
+  refreshJwt: string;
+  expiresIn: number;
+}> {
+  // Create DPoP proof for token endpoint
+  const dpopProof = await createDPoPProof({
+    privateKey: dpopKeyPrivate,
+    publicKeyJWK: dpopKeyPublicJWK,
+    htm: 'POST',
+    htu: TOKEN_ENDPOINT,
+    nonce,
+  });
 
-// TODO: Implement:
-// - PKCE (Proof Key for Code Exchange) generation
-// - DPoP key pair generation and management
-// - DPoP proof generation
-// - Secure token storage (HTTP-only cookies)
-// - Session management
+  // Send refresh token request
+  const response = await fetch(TOKEN_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      DPoP: dpopProof,
+    },
+    body: new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: refreshJwt,
+      client_id: OAUTH_CONFIG.clientId,
+    }),
+  });
+
+  // Handle nonce challenge
+  if (!response.ok) {
+    const dpopNonce = response.headers.get('DPoP-Nonce');
+    const errorData = await response.json();
+
+    // If server requires nonce, retry with nonce
+    if (errorData.error === 'use_dpop_nonce' && dpopNonce && !nonce) {
+      return attemptTokenRefresh(
+        refreshJwt,
+        dpopKeyPrivate,
+        dpopKeyPublicJWK,
+        dpopNonce
+      );
+    }
+
+    throw new Error(
+      errorData.error || `Token refresh failed: ${response.status}`
+    );
+  }
+
+  // Parse successful response
+  const data = await response.json();
+
+  return {
+    accessJwt: data.access_token,
+    refreshJwt: data.refresh_token,
+    expiresIn: data.expires_in,
+  };
+}

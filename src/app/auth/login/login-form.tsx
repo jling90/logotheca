@@ -14,23 +14,14 @@ export function LoginForm() {
     setIsLoading(true);
 
     try {
-      // Validate handle format
-      if (!handle || handle.trim().length === 0) {
-        throw new Error('Please enter your handle or DID');
-      }
+      // Validate handle format (optional - can be empty for default provider)
+      const trimmedHandle = handle.trim();
 
-      // Generate a random state for CSRF protection
-      const state = crypto.randomUUID();
+      // Generate OAuth URL with PKCE and DPoP (state stored server-side)
+      const { url } = await generateAuthUrl(trimmedHandle || undefined);
 
-      // Store state in sessionStorage for validation after callback
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('oauth_state', state);
-        sessionStorage.setItem('oauth_handle', handle);
-      }
-
-      // Generate OAuth URL and redirect
-      const authUrl = generateAuthUrl(state);
-      window.location.href = authUrl;
+      // Redirect to OAuth provider
+      window.location.href = url;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
       setIsLoading(false);
