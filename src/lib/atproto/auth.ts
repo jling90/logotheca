@@ -17,12 +17,23 @@ import { generateCodeChallenge, createDPoPProof } from './crypto';
 
 /**
  * OAuth configuration
+ *
+ * Uses getter function to ensure environment variables are read at runtime,
+ * not at module load time. This is critical for Next.js server-side code
+ * where .env files are loaded after module initialization.
  */
-export const OAUTH_CONFIG = {
-  clientId: process.env['ATPROTO_CLIENT_ID'] || process.env['NEXT_PUBLIC_ATPROTO_CLIENT_ID'] || '',
-  redirectUri: `${process.env['NEXT_PUBLIC_APP_URL'] || 'http://localhost:3000'}/auth/callback`,
-  scope: 'atproto',
-};
+function getOAuthConfig() {
+  const clientId = process.env['ATPROTO_CLIENT_ID'] || process.env['NEXT_PUBLIC_ATPROTO_CLIENT_ID'] || '';
+
+  return {
+    clientId,
+    redirectUri: `${process.env['NEXT_PUBLIC_APP_URL'] || 'http://localhost:3000'}/auth/callback`,
+    scope: 'atproto',
+  };
+}
+
+// Export for backward compatibility and testing
+export const OAUTH_CONFIG = getOAuthConfig();
 
 /**
  * AT Protocol OAuth endpoints
@@ -51,12 +62,15 @@ export async function generateAuthUrl(handle?: string): Promise<{
   // Generate PKCE code challenge from verifier
   const codeChallenge = await generateCodeChallenge(codeVerifier);
 
+  // Get OAuth config at runtime to ensure env vars are loaded
+  const config = getOAuthConfig();
+
   // Build authorization URL with all OAuth parameters
   const params = new URLSearchParams({
     response_type: 'code',
-    client_id: OAUTH_CONFIG.clientId,
-    redirect_uri: OAUTH_CONFIG.redirectUri,
-    scope: OAUTH_CONFIG.scope,
+    client_id: config.clientId,
+    redirect_uri: config.redirectUri,
+    scope: config.scope,
     state,
     code_challenge: codeChallenge,
     code_challenge_method: 'S256', // SHA-256
@@ -104,6 +118,9 @@ export async function exchangeCodeForTokens(
     htu: TOKEN_ENDPOINT,
   });
 
+  // Get OAuth config at runtime
+  const config = getOAuthConfig();
+
   // Exchange authorization code for tokens
   const response = await fetch(TOKEN_ENDPOINT, {
     method: 'POST',
@@ -114,8 +131,8 @@ export async function exchangeCodeForTokens(
     body: new URLSearchParams({
       grant_type: 'authorization_code',
       code,
-      redirect_uri: OAUTH_CONFIG.redirectUri,
-      client_id: OAUTH_CONFIG.clientId,
+      redirect_uri: config.redirectUri,
+      client_id: config.clientId,
       code_verifier: oauthState.codeVerifier,
     }),
   });
@@ -205,6 +222,9 @@ async function attemptTokenRefresh(
     nonce,
   });
 
+  // Get OAuth config at runtime
+  const config = getOAuthConfig();
+
   // Send refresh token request
   const response = await fetch(TOKEN_ENDPOINT, {
     method: 'POST',
@@ -215,7 +235,7 @@ async function attemptTokenRefresh(
     body: new URLSearchParams({
       grant_type: 'refresh_token',
       refresh_token: refreshJwt,
-      client_id: OAUTH_CONFIG.clientId,
+      client_id: config.clientId,
     }),
   });
 
