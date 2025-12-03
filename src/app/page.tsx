@@ -1,4 +1,5 @@
 import { Logo } from '@/components/logo';
+
 import { LoginForm } from './auth/login/login-form';
 
 export default function HomePage() {

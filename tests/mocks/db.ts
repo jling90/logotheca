@@ -6,6 +6,7 @@
  */
 
 import { vi } from 'vitest';
+
 import type { OAuthState } from '@/lib/db/schema';
 
 // In-memory storage for OAuth states

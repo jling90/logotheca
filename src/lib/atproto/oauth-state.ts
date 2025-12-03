@@ -12,9 +12,11 @@
  * States expire after 15 minutes to prevent replay attacks.
  */
 
+import { eq, lt } from 'drizzle-orm';
+
 import { db } from '@/lib/db/client';
 import { oauthStates } from '@/lib/db/schema';
-import { eq, lt } from 'drizzle-orm';
+
 import {
   generateCodeVerifier,
   generateDPoPKeyPair,

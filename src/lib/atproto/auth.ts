@@ -12,8 +12,8 @@
  * 4. Refresh tokens as needed with DPoP proof
  */
 
-import { createOAuthState, getOAuthState, deleteOAuthState } from './oauth-state';
 import { generateCodeChallenge, createDPoPProof } from './crypto';
+import { createOAuthState, getOAuthState, deleteOAuthState } from './oauth-state';
 
 /**
  * OAuth configuration
@@ -100,6 +100,7 @@ export async function exchangeCodeForTokens(
   accessJwt: string;
   refreshJwt: string;
   did: string;
+  handle: string;
   expiresIn: number;
   dpopKeyPrivate: CryptoKey;
   dpopKeyPublicJWK: JsonWebKey;
@@ -148,14 +149,19 @@ export async function exchangeCodeForTokens(
   // Parse token response
   const data = await response.json();
 
+  // Extract handle from OAuth state or DID
+  // Format: did:plc:abc123 -> use stored handle or fallback to did
+  const handle = oauthState.handle || data.sub;
+
   // Clean up state after successful exchange
   await deleteOAuthState(state);
 
-  // Return tokens with DPoP keys for session storage
+  // Return tokens with DPoP keys and handle for session storage
   return {
     accessJwt: data.access_token,
     refreshJwt: data.refresh_token,
     did: data.sub,
+    handle,
     expiresIn: data.expires_in,
     dpopKeyPrivate: oauthState.dpopKeyPrivate,
     dpopKeyPublicJWK: oauthState.dpopKeyPublicJWK,

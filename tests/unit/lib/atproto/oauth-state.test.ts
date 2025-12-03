@@ -1,4 +1,6 @@
+import { eq } from 'drizzle-orm';
 import { describe, it, expect, afterEach } from 'vitest';
+
 import {
   createOAuthState,
   getOAuthState,
@@ -6,7 +8,6 @@ import {
 } from '@/lib/atproto/oauth-state';
 import { db } from '@/lib/db/client';
 import { oauthStates } from '@/lib/db/schema';
-import { eq } from 'drizzle-orm';
 
 describe('OAuth State Management', () => {
   // Clean up test data after each test
