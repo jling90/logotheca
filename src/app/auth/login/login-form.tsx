@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { generateAuthUrl } from '@/lib/atproto/auth';
+import { initiateOAuthFlow } from './actions';
 
 export function LoginForm() {
   const [handle, setHandle] = useState('');
@@ -17,8 +17,9 @@ export function LoginForm() {
       // Validate handle format (optional - can be empty for default provider)
       const trimmedHandle = handle.trim();
 
-      // Generate OAuth URL with PKCE and DPoP (state stored server-side)
-      const { url } = await generateAuthUrl(trimmedHandle || undefined);
+      // Call server action to generate OAuth URL with PKCE and DPoP
+      // State is stored server-side in the database
+      const { url } = await initiateOAuthFlow(trimmedHandle || undefined);
 
       // Redirect to OAuth provider
       window.location.href = url;
