@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import {
   base64UrlEncode,
   base64UrlDecode,
@@ -10,6 +11,19 @@ import {
   importPrivateKey,
   createDPoPProof,
 } from '@/lib/atproto/crypto';
+
+// Zod schema for JWT structure validation
+const JwtPartsSchema = z.tuple([
+  z.string().min(1), // header
+  z.string().min(1), // payload
+  z.string().min(1), // signature
+]);
+
+// Helper to safely parse JWT parts
+function parseJwtParts(jwt: string) {
+  const parts = jwt.split('.');
+  return JwtPartsSchema.parse(parts);
+}
 
 describe('base64url encoding/decoding', () => {
   it('should encode ArrayBuffer to base64url string', () => {
@@ -285,11 +299,10 @@ describe('DPoP - createDPoPProof', () => {
     });
 
     // JWT should have 3 parts: header.payload.signature
-    const parts = proof.split('.');
-    expect(parts).toHaveLength(3);
-    expect(parts[0]!.length).toBeGreaterThan(0); // header
-    expect(parts[1]!.length).toBeGreaterThan(0); // payload
-    expect(parts[2]!.length).toBeGreaterThan(0); // signature
+    const [header, payload, signature] = parseJwtParts(proof);
+    expect(header.length).toBeGreaterThan(0);
+    expect(payload.length).toBeGreaterThan(0);
+    expect(signature.length).toBeGreaterThan(0);
   });
 
   it('should have correct header with ES256 algorithm', async () => {
@@ -304,8 +317,8 @@ describe('DPoP - createDPoPProof', () => {
     });
 
     // Decode header (first part)
-    const [headerB64] = proof.split('.');
-    const headerJson = new TextDecoder().decode(base64UrlDecode(headerB64!));
+    const [headerB64] = parseJwtParts(proof);
+    const headerJson = new TextDecoder().decode(base64UrlDecode(headerB64));
     const header = JSON.parse(headerJson);
 
     expect(header).toHaveProperty('alg', 'ES256');
@@ -334,8 +347,8 @@ describe('DPoP - createDPoPProof', () => {
     });
 
     // Decode payload (second part)
-    const parts = proof.split('.');
-    const payloadJson = new TextDecoder().decode(base64UrlDecode(parts[1]!));
+    const [, payloadB64] = parseJwtParts(proof);
+    const payloadJson = new TextDecoder().decode(base64UrlDecode(payloadB64));
     const payload = JSON.parse(payloadJson);
 
     expect(payload).toHaveProperty('htm', htm);
@@ -368,8 +381,8 @@ describe('DPoP - createDPoPProof', () => {
     });
 
     // Decode payload
-    const parts = proof.split('.');
-    const payloadJson = new TextDecoder().decode(base64UrlDecode(parts[1]!));
+    const [, payloadB64] = parseJwtParts(proof);
+    const payloadJson = new TextDecoder().decode(base64UrlDecode(payloadB64));
     const payload = JSON.parse(payloadJson);
 
     expect(payload).toHaveProperty('nonce', nonce);
@@ -394,8 +407,10 @@ describe('DPoP - createDPoPProof', () => {
     });
 
     // Decode payloads
-    const payload1Json = new TextDecoder().decode(base64UrlDecode(proof1.split('.')[1]!));
-    const payload2Json = new TextDecoder().decode(base64UrlDecode(proof2.split('.')[1]!));
+    const [, payload1B64] = parseJwtParts(proof1);
+    const [, payload2B64] = parseJwtParts(proof2);
+    const payload1Json = new TextDecoder().decode(base64UrlDecode(payload1B64));
+    const payload2Json = new TextDecoder().decode(base64UrlDecode(payload2B64));
 
     const payload1 = JSON.parse(payload1Json);
     const payload2 = JSON.parse(payload2Json);
@@ -416,13 +431,13 @@ describe('DPoP - createDPoPProof', () => {
     });
 
     // Parse JWT
-    const [headerB64, payloadB64, signatureB64] = proof.split('.');
+    const [headerB64, payloadB64, signatureB64] = parseJwtParts(proof);
 
     // The signed data is header.payload
     const signedData = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
 
     // Decode signature
-    const signature = base64UrlDecode(signatureB64!);
+    const signature = base64UrlDecode(signatureB64);
 
     // Verify signature with public key
     const valid = await crypto.subtle.verify(
@@ -449,9 +464,9 @@ describe('DPoP - createDPoPProof', () => {
     });
 
     // Parse JWT
-    const [headerB64, payloadB64, signatureB64] = proof.split('.');
+    const [headerB64, payloadB64, signatureB64] = parseJwtParts(proof);
     const signedData = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
-    const signature = base64UrlDecode(signatureB64!);
+    const signature = base64UrlDecode(signatureB64);
 
     // Try to verify with wrong public key
     const valid = await crypto.subtle.verify(

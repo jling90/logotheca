@@ -11,7 +11,11 @@ export function base64UrlEncode(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
   let binary = '';
   for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i]!);
+    const byte = bytes[i];
+    if (byte === undefined) {
+      throw new Error('Invalid buffer: undefined byte at index ' + i);
+    }
+    binary += String.fromCharCode(byte);
   }
 
   // Convert to base64
