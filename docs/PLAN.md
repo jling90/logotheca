@@ -16,11 +16,19 @@ Last Updated: 2025-12-03
 - Route protection middleware
 - All auth unit tests passing
 
+**Phase 2: Link Enrichment** ✓ (Completed 2025-12-03)
+- EnrichmentService with URL normalization, metadata scraping
+- Platform detection (Substack, Medium, Twitter, etc.)
+- Reading time calculation (200 wpm)
+- links.enrich tRPC procedure
+- Cache-first strategy for metadata
+- 35 unit tests covering all enrichment features
+
 ---
 
 ## 🎯 Priority Phases (Sprint 1-2)
 
-### **PHASE 2: Link Enrichment** (NEXT - CRITICAL BLOCKER)
+### **PHASE 3: Core Link Operations** (NEXT)
 
 **Goal**: Enable link metadata extraction - blocks most features
 
@@ -294,7 +302,7 @@ Last Updated: 2025-12-03
 
 ### Current Sprint Progress:
 
-**Sprint 1**: 33% complete (Phase 1 ✓ | Phase 2 → | Phase 3 ⏳)
+**Sprint 1**: 67% complete (Phase 1 ✓ | Phase 2 ✓ | Phase 3 → )
 
 ---
 
@@ -306,10 +314,11 @@ Last Updated: 2025-12-03
 - ✅ `src/app/auth/callback/route.ts`
 - ✅ `src/middleware.ts`
 
-### Link Enrichment (Phase 2 - IN PROGRESS):
-- `src/server/services/enrichment.service.ts` - Needs implementation
-- `src/lib/enrichment/scraper.ts` - Already implemented
-- `src/server/trpc/routers/links.ts` - Needs enrich procedure
+### Link Enrichment (Phase 2 - COMPLETE):
+- ✅ `src/server/services/enrichment.service.ts` - Implemented
+- ✅ `src/lib/enrichment/scraper.ts` - Already implemented
+- ✅ `src/server/trpc/routers/links.ts` - Enrich procedure implemented
+- ✅ `tests/unit/server/services/enrichment.service.test.ts` - 35 tests
 
 ### Core Features (Phase 3 - PENDING):
 - `src/server/trpc/routers/links.ts` - Needs create/list/get
@@ -335,8 +344,8 @@ Last Updated: 2025-12-03
 - [x] Users can log in via OAuth
 - [x] Sessions persist across requests
 - [x] Protected routes enforce authentication
-- [ ] URLs can be enriched with metadata
-- [ ] Metadata stored in Logotheca PDS and cached
+- [x] URLs can be enriched with metadata
+- [x] Metadata cached in PostgreSQL (PDS integration deferred)
 - [ ] Users can create recommendations
 - [ ] Users can view their recommendations
 

@@ -268,10 +268,13 @@ Claude Skills for AI-assisted development context.
 # Database
 DATABASE_URL=postgres://...
 
-# AT Protocol
-ATPROTO_SERVICE_DID=did:plc:logotheca
-ATPROTO_PDS_URL=https://pds.logotheca.pub
-ATPROTO_HANDLE=logotheca.pub
+# AT Protocol - PDS Configuration
+ATPROTO_PDS_URL=https://bsky.social
+
+# AT Protocol - Service Account (for writing link metadata)
+LOGOTHECA_SERVICE_DID=did:plc:xxxxx
+LOGOTHECA_SERVICE_HANDLE=logotheca.pub
+LOGOTHECA_SERVICE_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
 
 # OAuth
 ATPROTO_CLIENT_ID=https://logotheca.pub/oauth/client-metadata.json

@@ -334,17 +334,44 @@ Required for development:
 # Database
 DATABASE_URL=postgresql://user:password@localhost:5432/logotheca
 
+# AT Protocol - PDS Configuration
+ATPROTO_PDS_URL=https://bsky.social
+
+# AT Protocol - Service Account (for writing link metadata to Logotheca PDS)
+# Optional: If not set, link metadata is cached locally only
+# Create app password at: https://bsky.app/settings/app-passwords
+LOGOTHECA_SERVICE_DID=did:plc:xxxxx
+LOGOTHECA_SERVICE_HANDLE=logotheca.pub
+LOGOTHECA_SERVICE_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
+
 # AT Protocol (OAuth)
 ATPROTO_CLIENT_ID=https://logotheca.pub/oauth/client-metadata.json
 NEXT_PUBLIC_ATPROTO_CLIENT_ID=https://logotheca.pub/oauth/client-metadata.json
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# AT Protocol (PDS)
-ATPROTO_PDS_URL=https://bsky.social
-ATPROTO_SERVICE_DID=did:plc:logotheca
 ```
 
 Copy `.env.example` to `.env.local` and configure.
+
+### Service Account Setup
+
+To enable PDS storage for link metadata:
+
+1. **Create a Bluesky account** for the bot (e.g., `logotheca.pub`)
+2. **Generate an app password:**
+   - Go to Settings → App Passwords
+   - Create new app password (name: "Logotheca Service")
+   - Copy the generated password (format: `xxxx-xxxx-xxxx-xxxx`)
+3. **Get your DID:**
+   - Visit `https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=logotheca.pub`
+   - Copy the `did` value
+4. **Set environment variables:**
+   ```bash
+   LOGOTHECA_SERVICE_DID=did:plc:xxxxx
+   LOGOTHECA_SERVICE_HANDLE=logotheca.pub
+   LOGOTHECA_SERVICE_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
+   ```
+
+**Note**: App passwords are revocable and provide limited access (safer than main password). If not configured, the app works in local-only mode with metadata cached in PostgreSQL.
 
 ## Tech Stack
 

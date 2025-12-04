@@ -161,7 +161,7 @@ export async function createLinkMetadata(
   agent: BskyAgent,
   metadata: LinkMetadata
 ): Promise<{ uri: string; cid: string } | null> {
-  const logothecaDid = process.env['ATPROTO_SERVICE_DID'] || '';
+  const logothecaDid = process.env['LOGOTHECA_SERVICE_DID'] || '';
   return createRecord(agent, logothecaDid, NSIDS.LINK_METADATA, metadata);
 }
 

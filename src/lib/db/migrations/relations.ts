@@ -1,4 +1,5 @@
 import { relations } from "drizzle-orm/relations";
+
 import { users, bookmarks, links, collections, collectionItems, recommendations } from "./schema";
 
 export const bookmarksRelations = relations(bookmarks, ({one}) => ({
