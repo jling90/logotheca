@@ -5,6 +5,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Communication
 Be concise. Sacrifice politeness for concision.
 
+## Code Quality Standards
+
+**CRITICAL**: Never use `eslint-disable` or `@ts-ignore` without exhausting proper fixes first.
+
+See `.claude/skills/lint-guard/SKILL.md` for comprehensive guidance on:
+- ✅ Proper solutions (Zod schemas, type guards, architectural fixes)
+- ❌ Lazy workarounds (suppressing ESLint/TypeScript errors)
+- 📋 Checklist before using any suppression comments
+
+**Key principle**: ESLint and TypeScript catch real bugs. Fix the root cause, don't silence the warning.
+
+**Common pattern**: Unknown data from APIs/JSON? Define a Zod schema and validate.
+
+```typescript
+// ❌ WRONG: Suppressing the warning
+// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+const data = await response.json();
+
+// ✅ RIGHT: Validate with Zod
+const schema = z.object({ field: z.string() });
+const data = schema.parse(await response.json());
+```
+
 ## Implementation Plan
 
 **IMPORTANT**: Check `docs/PLAN.md` for current implementation status and priorities.
