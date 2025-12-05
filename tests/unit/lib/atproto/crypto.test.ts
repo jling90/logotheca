@@ -13,6 +13,26 @@ import {
   createDPoPProof,
 } from '@/lib/atproto/crypto';
 
+// Zod schemas for JWT parsing in tests
+const jwtHeaderSchema = z.object({
+  alg: z.string(),
+  typ: z.string(),
+  jwk: z.object({
+    kty: z.string(),
+    crv: z.string(),
+    x: z.string(),
+    y: z.string(),
+  }),
+});
+
+const jwtPayloadSchema = z.object({
+  htm: z.string(),
+  htu: z.string(),
+  iat: z.number(),
+  jti: z.string(),
+  nonce: z.string().optional(),
+});
+
 // Zod schema for JWT structure validation
 const JwtPartsSchema = z.tuple([
   z.string().min(1), // header
@@ -320,7 +340,7 @@ describe('DPoP - createDPoPProof', () => {
     // Decode header (first part)
     const [headerB64] = parseJwtParts(proof);
     const headerJson = new TextDecoder().decode(base64UrlDecode(headerB64));
-    const header = JSON.parse(headerJson);
+    const header = jwtHeaderSchema.parse(JSON.parse(headerJson));
 
     expect(header).toHaveProperty('alg', 'ES256');
     expect(header).toHaveProperty('typ', 'dpop+jwt');
@@ -350,7 +370,7 @@ describe('DPoP - createDPoPProof', () => {
     // Decode payload (second part)
     const [, payloadB64] = parseJwtParts(proof);
     const payloadJson = new TextDecoder().decode(base64UrlDecode(payloadB64));
-    const payload = JSON.parse(payloadJson);
+    const payload = jwtPayloadSchema.parse(JSON.parse(payloadJson));
 
     expect(payload).toHaveProperty('htm', htm);
     expect(payload).toHaveProperty('htu', htu);
@@ -384,7 +404,7 @@ describe('DPoP - createDPoPProof', () => {
     // Decode payload
     const [, payloadB64] = parseJwtParts(proof);
     const payloadJson = new TextDecoder().decode(base64UrlDecode(payloadB64));
-    const payload = JSON.parse(payloadJson);
+    const payload = jwtPayloadSchema.parse(JSON.parse(payloadJson));
 
     expect(payload).toHaveProperty('nonce', nonce);
   });
@@ -413,8 +433,8 @@ describe('DPoP - createDPoPProof', () => {
     const payload1Json = new TextDecoder().decode(base64UrlDecode(payload1B64));
     const payload2Json = new TextDecoder().decode(base64UrlDecode(payload2B64));
 
-    const payload1 = JSON.parse(payload1Json);
-    const payload2 = JSON.parse(payload2Json);
+    const payload1 = jwtPayloadSchema.parse(JSON.parse(payload1Json));
+    const payload2 = jwtPayloadSchema.parse(JSON.parse(payload2Json));
 
     // jtis should be different
     expect(payload1.jti).not.toBe(payload2.jti);

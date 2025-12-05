@@ -18,19 +18,19 @@ const oauthStatesStore = new Map<string, OAuthState>();
 export const createMockDb = () => {
   const mockDb = {
     insert: vi.fn((_table) => ({
-      values: vi.fn(async (data: OAuthState) => {
+      values: vi.fn((data: OAuthState) => {
         oauthStatesStore.set(data.state, data);
-        return [data];
+        return Promise.resolve([data]);
       }),
     })),
 
     select: vi.fn(() => ({
       from: vi.fn(() => ({
         where: vi.fn(() => ({
-          limit: vi.fn(async () => {
+          limit: vi.fn(() => {
             // Return array of results based on where clause
             // This is simplified - in real implementation would filter by state
-            return Array.from(oauthStatesStore.values());
+            return Promise.resolve(Array.from(oauthStatesStore.values()));
           }),
         })),
       })),
@@ -38,17 +38,17 @@ export const createMockDb = () => {
 
     update: vi.fn(() => ({
       set: vi.fn(() => ({
-        where: vi.fn(async () => {
+        where: vi.fn(() => {
           // Update operation
-          return {};
+          return Promise.resolve({});
         }),
       })),
     })),
 
     delete: vi.fn(() => ({
-      where: vi.fn(async () => {
+      where: vi.fn(() => {
         // Delete operation
-        return {};
+        return Promise.resolve({});
       }),
     })),
   };

@@ -47,9 +47,9 @@ export const authRouter = router({
    * Logout
    * Clears user session
    */
-  logout: protectedProcedure.mutation(async () => {
+  logout: protectedProcedure.mutation(() => {
     // Clear session cookies
-    await clearSessionFromCookies();
+    clearSessionFromCookies();
 
     return { success: true };
   }),

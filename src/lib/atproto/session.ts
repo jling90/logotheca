@@ -139,7 +139,7 @@ export async function getSessionFromCookies(): Promise<Session | null> {
 
   // Check if expired
   if (isSessionExpired(session)) {
-    await clearSessionFromCookies();
+    clearSessionFromCookies();
     return null;
   }
 
@@ -169,7 +169,7 @@ export async function storeSessionInCookies(session: Session): Promise<void> {
 /**
  * Clear session from cookies (server-side)
  */
-export async function clearSessionFromCookies(): Promise<void> {
+export function clearSessionFromCookies(): void {
   const cookieStore = cookies();
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
@@ -187,7 +187,7 @@ export function isSessionExpired(session: Session): boolean {
  * Refresh session if needed
  * TODO: Implement session refresh logic
  */
-export async function refreshSessionIfNeeded(session: Session): Promise<Session | null> {
+export function refreshSessionIfNeeded(session: Session): Session | null {
   if (!isSessionExpired(session)) {
     return session;
   }

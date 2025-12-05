@@ -3,7 +3,7 @@
  * Uses app password authentication for bot/service access
  */
 
-import { BskyAgent } from '@atproto/api';
+import { type BskyAgent } from '@atproto/api';
 
 import { createAgent } from './client';
 
@@ -74,7 +74,7 @@ export async function getServiceAgent(): Promise<BskyAgent> {
 
   try {
     // Login with app password
-    const response = await agent.login({
+    await agent.login({
       identifier: config.handle,
       password: config.appPassword,
     });
@@ -85,8 +85,6 @@ export async function getServiceAgent(): Promise<BskyAgent> {
     // AT Protocol sessions typically last 2 hours
     // Set expiry to 1.5 hours to be safe
     sessionExpiresAt = Date.now() + 90 * 60 * 1000;
-
-    console.log(`Service account authenticated: ${response.data.handle}`);
 
     return agent;
   } catch (error) {

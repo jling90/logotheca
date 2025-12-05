@@ -111,18 +111,18 @@ export class CacheService {
   /**
    * Invalidate cache for a specific record
    */
-  async invalidate(_table: string, _id: string) {
+  invalidate(_table: string, _id: string): Promise<void> {
     // TODO: Implement cache invalidation
-    throw new Error('Cache invalidation not yet implemented');
+    return Promise.reject(new Error('Cache invalidation not yet implemented'));
   }
 
   /**
    * Sync cache with PDS
    */
-  async syncWithPDS(_userDid: string) {
+  syncWithPDS(_userDid: string): Promise<void> {
     // TODO: Implement PDS sync
     // Fetch latest records from PDS and update cache
-    throw new Error('PDS sync not yet implemented');
+    return Promise.reject(new Error('PDS sync not yet implemented'));
   }
 
   // TODO: Add more methods:

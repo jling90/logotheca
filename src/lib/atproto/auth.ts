@@ -12,6 +12,8 @@
  * 4. Refresh tokens as needed with DPoP proof
  */
 
+import { z } from 'zod';
+
 import { generateCodeChallenge, createDPoPProof } from './crypto';
 import { createOAuthState, getOAuthState, deleteOAuthState } from './oauth-state';
 
@@ -40,6 +42,25 @@ export const OAUTH_CONFIG = getOAuthConfig();
  */
 const TOKEN_ENDPOINT = 'https://bsky.social/oauth/token';
 const AUTHORIZATION_ENDPOINT = 'https://bsky.social/oauth/authorize';
+
+/**
+ * Zod schema for successful OAuth token response
+ */
+const oauthTokenResponseSchema = z.object({
+  access_token: z.string(),
+  refresh_token: z.string(),
+  token_type: z.string(),
+  expires_in: z.number(),
+  sub: z.string(), // DID
+});
+
+/**
+ * Zod schema for OAuth error response
+ */
+const oauthErrorResponseSchema = z.object({
+  error: z.string(),
+  error_description: z.string().optional(),
+});
 
 /**
  * Generate OAuth authorization URL with PKCE
@@ -138,16 +159,19 @@ export async function exchangeCodeForTokens(
     }),
   });
 
+  // Parse response
+  const rawData: unknown = await response.json();
+
   // Handle error responses
   if (!response.ok) {
-    const errorData = await response.json();
+    const errorData = oauthErrorResponseSchema.parse(rawData);
     throw new Error(
       errorData.error || `Token exchange failed: ${response.status}`
     );
   }
 
-  // Parse token response
-  const data = await response.json();
+  // Validate successful token response
+  const data = oauthTokenResponseSchema.parse(rawData);
 
   // Extract handle from OAuth state or DID
   // Format: did:plc:abc123 -> use stored handle or fallback to did
@@ -245,10 +269,13 @@ async function attemptTokenRefresh(
     }),
   });
 
-  // Handle nonce challenge
+  // Parse response
+  const rawData: unknown = await response.json();
+
+  // Handle nonce challenge or errors
   if (!response.ok) {
     const dpopNonce = response.headers.get('DPoP-Nonce');
-    const errorData = await response.json();
+    const errorData = oauthErrorResponseSchema.parse(rawData);
 
     // If server requires nonce, retry with nonce
     if (errorData.error === 'use_dpop_nonce' && dpopNonce && !nonce) {
@@ -265,8 +292,8 @@ async function attemptTokenRefresh(
     );
   }
 
-  // Parse successful response
-  const data = await response.json();
+  // Validate successful token response
+  const data = oauthTokenResponseSchema.parse(rawData);
 
   return {
     accessJwt: data.access_token,

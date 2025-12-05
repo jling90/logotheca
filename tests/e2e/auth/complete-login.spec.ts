@@ -95,16 +95,16 @@ test.describe.serial('Complete OAuth Login Flow', () => {
     }
 
     // Find and fill identifier field (handle or email)
-    const identifierInput = await page.locator('input[type="text"], input[name="identifier"]').first();
+    const identifierInput = page.locator('input[type="text"], input[name="identifier"]').first();
     await identifierInput.fill(TEST_HANDLE!);
 
     // Find and fill password field
-    const passwordInput = await page.locator('input[type="password"]').first();
+    const passwordInput = page.locator('input[type="password"]').first();
     await passwordInput.fill(TEST_PASSWORD!);
 
     // Step 5: Submit login form
     console.log('📍 Step 5: Submitting login...');
-    const submitButton = await page.locator('button[type="submit"]').first();
+    const submitButton = page.locator('button[type="submit"]').first();
     await submitButton.click();
 
     // Step 6: Handle authorization consent (if appears)
@@ -149,7 +149,8 @@ test.describe.serial('Complete OAuth Login Flow', () => {
     console.log('📍 Step 9: Verifying authenticated session...');
 
     // Should see user handle somewhere on the page
-    await expect(page.getByText(new RegExp(TEST_HANDLE!.split('.')[0], 'i'))).toBeVisible({
+    const handlePart = TEST_HANDLE?.split('.')[0] || '';
+    await expect(page.getByText(new RegExp(handlePart, 'i'))).toBeVisible({
       timeout: 5000,
     });
 
@@ -183,7 +184,8 @@ test.describe.serial('Complete OAuth Login Flow', () => {
     await expect(page).toHaveURL(/\/(profile|dashboard)/);
 
     // Should see user content
-    await expect(page.getByText(new RegExp(TEST_HANDLE!.split('.')[0], 'i'))).toBeVisible();
+    const handlePartReload = TEST_HANDLE?.split('.')[0] || '';
+    await expect(page.getByText(new RegExp(handlePartReload, 'i'))).toBeVisible();
 
     console.log('✅ Session persisted after reload');
   });
@@ -227,13 +229,13 @@ test.describe('OAuth Error Handling', () => {
     await page.waitForURL(/https:\/\/bsky\.social\/oauth\/authorize.*/);
 
     // Enter WRONG password
-    const identifierInput = await page.locator('input[type="text"]').first();
+    const identifierInput = page.locator('input[type="text"]').first();
     await identifierInput.fill(TEST_HANDLE!);
 
-    const passwordInput = await page.locator('input[type="password"]').first();
+    const passwordInput = page.locator('input[type="password"]').first();
     await passwordInput.fill('wrong-password-12345');
 
-    const submitButton = await page.locator('button[type="submit"]').first();
+    const submitButton = page.locator('button[type="submit"]').first();
     await submitButton.click();
 
     // Should show error message on Bluesky's OAuth page

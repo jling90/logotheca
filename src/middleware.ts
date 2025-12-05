@@ -10,7 +10,7 @@ import type { NextRequest } from 'next/server';
 /**
  * Middleware runs on routes matching the config below
  */
-export async function middleware(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Check if route requires authentication

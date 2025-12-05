@@ -3,7 +3,7 @@
  * Populates the database with test data for development
  */
 
-async function seed() {
+function seed() {
   console.log('Seeding database...');
 
   // TODO: Add test users
@@ -13,11 +13,10 @@ async function seed() {
   console.log('Database seeded successfully!');
 }
 
-seed()
-  .then(() => {
-    process.exit(0);
-  })
-  .catch((error) => {
-    console.error('Seeding failed:', error);
-    process.exit(1);
-  });
+try {
+  seed();
+  process.exit(0);
+} catch (error) {
+  console.error('Seeding failed:', error);
+  process.exit(1);
+}

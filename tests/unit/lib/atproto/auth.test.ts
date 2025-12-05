@@ -127,7 +127,7 @@ describe('OAuth Flow', () => {
       // Mock successful token response
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
+        json: () => Promise.resolve({
           access_token: 'mock_access_token',
           refresh_token: 'mock_refresh_token',
           token_type: 'DPoP',
@@ -149,13 +149,13 @@ describe('OAuth Flow', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
+        json: () => Promise.resolve({
           access_token: 'token',
           refresh_token: 'refresh',
           token_type: 'DPoP',
           expires_in: 3600,
           sub: 'did:plc:test',
-        }),
+        })),
       } as Response);
 
       await exchangeCodeForTokens('code', state);
@@ -175,13 +175,13 @@ describe('OAuth Flow', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
+        json: () => Promise.resolve({
           access_token: 'token',
           refresh_token: 'refresh',
           token_type: 'DPoP',
           expires_in: 3600,
           sub: 'did:plc:test',
-        }),
+        })),
       } as Response);
 
       await exchangeCodeForTokens('auth_code', state);
@@ -225,13 +225,13 @@ describe('OAuth Flow', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
+        json: () => Promise.resolve({
           access_token: 'token',
           refresh_token: 'refresh',
           token_type: 'DPoP',
           expires_in: 3600,
           sub: 'did:plc:test',
-        }),
+        })),
       } as Response);
 
       await exchangeCodeForTokens('code', state);
@@ -246,13 +246,13 @@ describe('OAuth Flow', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
+        json: () => Promise.resolve({
           access_token: 'token',
           refresh_token: 'refresh',
           token_type: 'DPoP',
           expires_in: 3600,
           sub: 'did:plc:test',
-        }),
+        })),
       } as Response);
 
       const result = await exchangeCodeForTokens('code', state);
@@ -269,10 +269,10 @@ describe('OAuth Flow', () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 400,
-        json: async () => ({
+        json: () => Promise.resolve({
           error: 'invalid_grant',
           error_description: 'Authorization code is invalid',
-        }),
+        })),
       } as Response);
 
       await expect(exchangeCodeForTokens('bad_code', state)).rejects.toThrow(
@@ -307,12 +307,12 @@ describe('OAuth Flow', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
+        json: () => Promise.resolve({
           access_token: 'new_access_token',
           refresh_token: 'new_refresh_token',
           token_type: 'DPoP',
           expires_in: 3600,
-        }),
+        })),
       } as Response);
 
       const result = await refreshAccessToken(
@@ -340,12 +340,12 @@ describe('OAuth Flow', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
+        json: () => Promise.resolve({
           access_token: 'new_token',
           refresh_token: 'new_refresh',
           token_type: 'DPoP',
           expires_in: 3600,
-        }),
+        })),
       } as Response);
 
       await refreshAccessToken(
@@ -378,12 +378,12 @@ describe('OAuth Flow', () => {
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
+        json: () => Promise.resolve({
           access_token: 'new_token',
           refresh_token: 'new_refresh',
           token_type: 'DPoP',
           expires_in: 3600,
-        }),
+        })),
       } as Response);
 
       await refreshAccessToken(
@@ -418,10 +418,10 @@ describe('OAuth Flow', () => {
         ok: false,
         status: 400,
         headers: new Headers(),
-        json: async () => ({
+        json: () => Promise.resolve({
           error: 'invalid_grant',
           error_description: 'Refresh token is invalid or expired',
-        }),
+        })),
       } as Response);
 
       await expect(
@@ -448,20 +448,20 @@ describe('OAuth Flow', () => {
         headers: new Headers({
           'DPoP-Nonce': 'server-provided-nonce',
         }),
-        json: async () => ({
+        json: () => Promise.resolve({
           error: 'use_dpop_nonce',
-        }),
+        })),
       } as Response);
 
       // Second request succeeds with nonce
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
+        json: () => Promise.resolve({
           access_token: 'new_token',
           refresh_token: 'new_refresh',
           token_type: 'DPoP',
           expires_in: 3600,
-        }),
+        })),
       } as Response);
 
       const result = await refreshAccessToken(
